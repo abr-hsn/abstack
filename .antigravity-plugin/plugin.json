@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "abstack",
+  "displayName": "abstack",
+  "version": "1.0.0",
+  "description": "Personal agent skill stack: scal rules & skills (code, debug, verify) plus T3 Code Driver/Worker orchestration (surg) and zero-overhead usage benchmarking.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Review this file for bugs, dead code, and bloat before making any edits",
+    "Investigate this failing test and find the root cause before proposing a fix",
+    "Verify all checks pass on the current diff and report the exact evidence",
+    "/surg sol 6.2 high"
+  ],
+  "author": {
+    "name": "abr-hsn",
+    "url": "https://github.com/abr-hsn"
+  },
+  "homepage": "https://github.com/abr-hsn/abstack",
+  "repository": "https://github.com/abr-hsn/abstack",
+  "license": "MIT",
+  "keywords": [
+    "guidelines",
+    "simplicity",
+    "debugging",
+    "verification",
+    "code-review",
+    "t3code",
+    "orchestration"
+  ]
+}

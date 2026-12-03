@@ -1,0 +1,13 @@
+{
+  "name": "abstack",
+  "owner": { "name": "abr-hsn" },
+  "description": "Personal marketplace for the abstack skills plugin (scal + surg).",
+  "plugins": [
+    {
+      "name": "abstack",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Personal skill stack: always-on scal rules plus code, debug, verify, and T3 Code surg skills."
+    }
+  ]
+}

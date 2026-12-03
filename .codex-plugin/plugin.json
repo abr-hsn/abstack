@@ -1,0 +1,44 @@
+{
+  "name": "abstack",
+  "version": "1.0.0",
+  "description": "Personal agent skill stack: scal rules & skills (code, debug, verify) plus T3 Code Driver/Worker orchestration (surg) and zero-overhead usage benchmarking.",
+  "author": {
+    "name": "abr-hsn",
+    "url": "https://github.com/abr-hsn"
+  },
+  "homepage": "https://github.com/abr-hsn/abstack",
+  "repository": "https://github.com/abr-hsn/abstack",
+  "license": "MIT",
+  "keywords": [
+    "guidelines",
+    "simplicity",
+    "debugging",
+    "verification",
+    "code-review",
+    "t3code",
+    "orchestration"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "abstack",
+    "shortDescription": "Personal skill stack: scal guardrails (code, debug, verify) + T3 Code surg.",
+    "longDescription": "Work like a scalpel across Claude Code, OpenAI Codex, and Google Antigravity. Bundles always-on scal rules plus code, debug, verify, and T3 Code Driver/Worker orchestration (surg) with zero-overhead usage telemetry.",
+    "developerName": "abr-hsn",
+    "category": "Developer Tools",
+    "websiteURL": "https://github.com/abr-hsn/abstack",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "brandColor": "#38BDF8",
+    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.svg",
+    "defaultPrompt": [
+      "Use $abstack:code to review this file for bugs, dead code, and bloat without editing yet.",
+      "Use $abstack:debug to find the root cause of this failure before proposing a fix.",
+      "Use $abstack:verify to run the checks that prove our changes work and report the evidence.",
+      "Use $abstack:surg to activate T3 Code Driver/Worker mode."
+    ]
+  }
+}
