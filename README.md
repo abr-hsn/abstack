@@ -26,7 +26,7 @@ skillshare sync -g
 `skills/surg/scripts/surg-bench.mjs` provides:
 - **Zero-pollution hot path:** `baseline` and `audit --record` replace multi-command manual git verification (0 extra LLM turns; 0 overhead on inline tasks; O(1) append-only writes).
 - **Out-of-band 3-harness usage harvesting (`harvest`):** Reads local Claude Code, OpenAI Codex, and Google Antigravity JSONL session logs offline to capture every token data point (`input`, `cache_read`, `cache_write_5m`, `cache_write_1h`, `output`, `thinking`/`reasoning`, `thinking_chars`, tool counts, and explicit `bench_overhead` separation so telemetry calls never pollute net metrics).
-- **Git-synced SQLite database:** Accumulated data lives in a separate private telemetry repo (`abr-hsn/abstack-telemetry`) as per-host monthly JSONL shards (`events/<host>-YYYY-MM.jsonl`) auto-synced into local `surg.sqlite`.
+- **Git-synced SQLite database:** Accumulated data lives in a separate private telemetry repo (`abr-hsn/abstack-telemetry`) as per-host monthly JSONL shards under `events/` auto-synced into local `surg.sqlite`.
 
 ```bash
 # Harvest local Claude, Codex, and Antigravity usage offline
