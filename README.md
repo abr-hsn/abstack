@@ -10,7 +10,7 @@ Personal agent skill stack for **Claude Code**, **OpenAI Codex**, and **Google A
 | **`code`** | `skills/code/SKILL.md` | All | Baseline → critique → ordered minimal cuts → verify → commit |
 | **`debug`** | `skills/debug/SKILL.md` | All | Root cause first, one minimal fix, three-strikes stop |
 | **`verify`** | `skills/verify/SKILL.md` | All | Fresh command evidence before claiming done, committing, or opening a PR |
-| **`surg`** | `skills/surg/SKILL.md` | `antigravity`, `claude`, `universal` (T3 Code) | Driver/Worker orchestration separating dense frontier reasoning from bulky I/O (`Probe`) and bounded execution (`Build`), with zero-overhead longitudinal benchmarking |
+| **`surg`** | `skills/surg/SKILL.md` | `antigravity`, `claude`, `universal` (T3 Code) | v2.0 Driver/Worker orchestration with State Capsule context resets, clipped hash-locked oracles, cross-family escalation & adversarial Judge, and zero-overhead longitudinal telemetry |
 
 > Note: There is intentionally **no** root `plugin.json` so Codex does not bypass `.codex-plugin/plugin.json` hooks (`openai/codex#39895`), and Antigravity loads `.antigravity-plugin/plugin.json` directly.
 
@@ -21,25 +21,30 @@ skillshare install abr-hsn/abstack --track --name abstack -g
 skillshare sync -g
 ```
 
-## Telemetry & Benchmarking (`surg-bench`)
+## Telemetry, Quality & Closed-Loop Engine (`surg-bench` v2.0)
 
 `skills/surg/scripts/surg-bench.mjs` provides:
-- **Zero-pollution hot path:** `baseline` and `audit --record` replace multi-command manual git verification (0 extra LLM turns; 0 overhead on inline tasks; O(1) append-only writes).
-- **Out-of-band 3-harness usage harvesting (`harvest`):** Reads local Claude Code, OpenAI Codex, and Google Antigravity JSONL session logs offline to capture every token data point (`input`, `cache_read`, `cache_write_5m`, `cache_write_1h`, `output`, `thinking`/`reasoning`, `thinking_chars`, tool counts, and explicit `bench_overhead` separation so telemetry calls never pollute net metrics).
+- **Zero-pollution hot path:** `baseline`, `oracle` (hash-verifies & clips output to 20 lines + temp log), `audit --record`, `recon` (≤35-line repo snapshot + active gotchas), and `capsule` (≤1.5k-token verified-boundary handoff for fresh threads).
+- **Complete 3-harness usage harvesting (`harvest` / `harvest --backfill`):** Reads local Claude Code/Swarm, OpenAI Codex (`sessions/` + `archived_sessions/`, filtering Codex Desktop 0-token mirrors & capturing `rate_limits` when present), and Google Antigravity transcripts (structured path-based repo attribution, `gate` vs `telemetry` overhead separation).
+- **Statistical verification & continuously improving loop:** `stats` (Wilson 95% CIs with explicit `insufficient n (<10)` abstention + per-pool tokens per accepted task), `advise` (Wilson-gated routing + context/quota advisor), `evolve` (weekly human-approved evolution digest), `rework` (14-day git rework detector), `lesson` (execution-grounded repo gotchas capped at 10/project), and `replay` (frozen paired-task A/B evaluation).
+- **Research & Deep Research runner:** `docs/research/knowledge-base.md`, `docs/research/gemini-deep-research-prompt.md`, and zero-dependency `skills/surg/scripts/deep-research.mjs` (Google Interactions API).
 - **Git-synced SQLite database:** Accumulated data lives in a separate private telemetry repo (`abr-hsn/abstack-telemetry`) as per-host monthly JSONL shards under `events/` auto-synced into local `surg.sqlite`.
 
 ```bash
-# Harvest local Claude, Codex, and Antigravity usage offline
+# Harvest local Claude, Codex (live + archived), and Antigravity usage offline
 node skills/surg/scripts/surg-bench.mjs harvest
+node skills/surg/scripts/surg-bench.mjs harvest --backfill
 
-# View cross-project report & tuning diagnostics
-node skills/surg/scripts/surg-bench.mjs report
+# Statistical health (Wilson 95% CIs, per-pool tokens, context bloat diagnostics)
+node skills/surg/scripts/surg-bench.mjs stats --by worker
 node skills/surg/scripts/surg-bench.mjs report --format html --out dashboard.html
 
-# Query SQLite directly (tables: sessions, tasks, llm_turns, annotations; views: v_tasks, v_daily_usage, v_model_efficiency)
-node skills/surg/scripts/surg-bench.mjs sql "SELECT * FROM v_model_efficiency" --format table
+# Execution-grounded repo gotchas & frozen paired replay sets
+node skills/surg/scripts/surg-bench.mjs lesson list --project Probar --format md
+node skills/surg/scripts/surg-bench.mjs replay compare --set core
 
-# Sync telemetry shards to your private telemetry git repo
+# Check 14-day git rework on accepted runs & sync telemetry shards
+node skills/surg/scripts/surg-bench.mjs rework --cwd D:/path/to/repo
 node skills/surg/scripts/surg-bench.mjs git-sync --pull --commit --push
 ```
 
