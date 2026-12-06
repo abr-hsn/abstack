@@ -1,6 +1,6 @@
-# `/surg` v2.0 Knowledge Base — Frontier Intelligence & 20× Usage Leverage
+# `/surg` v3.1 Knowledge Base — Frontier Intelligence & 20× Usage Leverage
 
-*Synthesized from 2025–2026 agentic systems research + 10-day local telemetry audit (`2026-11-27` – `2026-12-06`, **510.61M tokens**, **3,210 turns** across Antigravity, Claude, and Codex).*
+*Synthesized from 2025–2026 agentic systems research, cross-family peer reviews, our Dec 2026 Gemini Deep Research study (`docs/research/gemini-deep-research-report.md`), and 10-day local telemetry (`2026-11-27` – `2026-12-06`, **510.61M tokens**, **3,210 turns** across Antigravity, Claude, and Codex).*
 
 ---
 
@@ -64,10 +64,73 @@ Independent blind reviews of the initial v2.0 draft by **Claude Opus 5.5 (XHigh)
 
 ---
 
-## 3. Quota-Unit Proxy Model (FEU — Optional Secondary Metric)
+## 3. Quota-Unit Proxy Model (FEU — Optional Secondary Metric, Updated v3.1)
 
-Because T3 Code runs across **separate flat-rate subscription pools** (Antigravity / Claude / Codex) with independent 5-hour rolling + 7-day weekly caps, **per-pool tokens per accepted task** is always the primary metric. As an optional secondary proxy (`rates.json` `quota_weights`, editable), `surg-bench.mjs` v2.0 also computes **FEU (Frontier-Equivalent Units)** normalized to a `1.0×` Frontier baseline (with `0.1×` cache-read discount and `5×` output weighting):
-- Tier 3 Frontier (`opus`, `neon`, `astra`, `terra`): `1.00`
-- Tier 2 Workhorse (`sonnet`, `sol`, `carbon`, `fable`): `0.20`
-- Tier 1 Fast/Cheap (`haiku`, `hydrogen`, `luna`, `mini`, `flash`): `0.06`
+Because T3 Code runs across **separate flat-rate subscription pools** (Antigravity / Claude / Codex) with independent 5-hour rolling + 7-day weekly caps, **per-pool tokens per accepted task** is always the primary metric. As an optional secondary proxy (`rates.json` `quota_weights`, editable), `surg-bench.mjs` v3.1 computes a **cliff-aware, provider-accurate FEU (Frontier-Equivalent Units)** normalized to **Claude Opus 5.5 (`$4/$20` = `1.00`)**:
+- **Quota-weighted relative model weights (`DEFAULT_QUOTA_WEIGHTS`):**
+  - `gemini-4-carbon`: **`3.00`** (`$4/$20` × ~3× Antigravity quota weight per Wokey third-party measurement — avoid as routine workhorse)
+  - `claude-fable` (`$8/$40`, 50% Max weekly cap), `gpt-6.2-astra` / `gpt-6-astra` (`$8/$40`): **`2.00`**
+  - `claude-opus` (`$4/$20`), `gpt-6.1-terra`: **`1.00`**
+  - `gemini-4-neon` (`$3/$15`, 1× Antigravity weight): **`0.75`**
+  - `claude-sonnet` (`$2/$10`), `gpt-6.2-sol` / `gpt-6.1-sol` / `gpt-6-sol` (`$2/$10`): **`0.50`**
+  - `gemini-4-hydrogen` (`$1.50/$7.50`, 1× Antigravity weight): **`0.38`**
+  - `claude-haiku` (`$0.10/$0.50`), `gpt-6-luna` / `gpt-5.6-luna` (`$0.10/$0.50`; note: no `gpt-6.2-luna` exists as of Dec 2026): **`0.025`**
+- **Provider cache & long-context cliff multipliers applied in `computeQuotaFeuProxy()`:**
+  - Cache read: `0.025×` (`claude-fable`), `0.10×` (`haiku`/`luna`), `0.05×` (Claude 5.5, GPT-6.2, Gemini 4).
+  - Cache write: `1.00×` (Gemini 4 implicit caching and Codex subscriptions have zero write surcharge), `1.25×` (5m) / `2.00×` (1h) on Claude.
+  - Long-context cliffs: **`>272k` input on GPT-6.2 Astra/Sol** multiplies input & cache by **`2.0×`** and output by **`1.5×`**; **`>100k` input on Claude Haiku** multiplies all tokens by **`5.0×`**.
+
+---
+
+## 4. Gemini Deep Research Synthesis (Dec 2026) — v3.1 Breakthroughs & Evidence Audit
+
+Full report archived at [`docs/research/gemini-deep-research-report.md`](./gemini-deep-research-report.md). Below are the genuinely new, high-ROI breakthroughs verified against our v3.0 codebase and shipped in **v3.1**, with explicit provenance tags distinguishing peer-reviewed results, vendor system cards, third-party measurements, and modeled estimates.
+
+### A. Six High-ROI Breakthroughs Shipped in `abstack` v3.1
+
+1. **Dec 2026 Provider KV-Cache Mechanics & Pricing Cliffs** *(vendor pricing docs + Wokey measurement)*:
+   - **Anthropic:** 5-minute TTL starts at **request start**, not response end — a 4m `xhigh` turn leaves ~60s for local builds before paying a **25× cold rebuild penalty** (`$1.00` vs `$0.04` on a 200k prefix). Main thread defaults to 1h TTL on subscriptions; subagents default to 5m. Changing `effort` mid-thread restarts the cache.
+   - **OpenAI Codex:** Strict **`>272k` cliff** (`2×` input/cache, `1.5×` output across the entire request) on both GPT-6.2 Astra and Sol — our historical 313k-avg / 511k-peak sessions paid this cliff repeatedly. Conversely, Codex subscriptions carry **zero cache-write surcharge** (`1.0×`), making clean-slate resets even cheaper. Ban **Fast (`2×`)** and **Ultrafast (`6×`)** speed modes on background workers.
+   - **Google Gemini 4:** Explicit caching removed (HTTP 400); zero-fee implicit caching requires a `4,096`-token floor, snaps back to recompute the trailing **`2,050` tokens** when turn delta `<2,050`, and wipes 100% of prefix on `thinking_level` changes. On Antigravity, **Gemini 4 Carbon carries ~3× effective quota weight** (Wokey measurement) — reserve Antigravity for 1×-weighted **Neon** and **Hydrogen**.
+
+2. **EOQ Optimal Context Reset Threshold (`C_max*`) & HTTP 400 Root Causes** *(modeled EOQ + Hong et al., Chroma 2025 + Codex/Claude bug trackers)*:
+   - Economic Order Quantity modeling across all 10 provider/TTL rules places the pure-cost optimum at **50k–85k tokens** (10–18 turns at 4.2k/turn), well below Chroma's Context Rot onset and OpenAI's 272k / Haiku's 100k cliffs.
+   - Long-worker HTTP 400 drops (`>25–45` turns) trace to orphaned `tool_use`/`tool_result` pairs, malformed compacted tool payloads (`property_name_above_max_length` / `string_above_max_length`), and synchronous `context_length_exceeded`. **Fix:** tighten `session_pulse` to **`yellow >= 55k / 15 turns`**, **`red >= 85k / 25 turns`**, add `<70%` **KV-cache thrash** and **272k/100k cliff** alarms, and on persistent HTTP 400 never retry/compact — serialize git/log state into a fresh State Capsule thread.
+
+3. **Effort Calibration & `low/medium → high` Escalation Cascade** *(Anthropic Opus 5.5 system card + Hex DataBench v1.1)*:
+   - Opus 5.5 on Anthropic's SWE-bench Pro subset: `low` **87.4%** (`$0.11`), `medium` **92.8%** (`$0.21`, 1.0×), `high` **95.3%** (`$0.29`, 1.4×), `xhigh` **96.7%** (`$0.74`, **3.5×** for +1.4pp over `high`). On CursorBench 4.0, `high` → `xhigh` doubled tokens (`53k → 101k`) for **0.0pp** gain (`56.0% → 56.0%`).
+   - Running **`low → high` cascade** (retrying only deterministic build/test failures at `high`) achieved **~97% at `$0.17/task`** — matching fixed `xhigh` at **4.35× lower cost**.
+   - On Hex DataBench v1.1, **GPT-6 Sol at `max` regressed -4.3pp** vs `xhigh` at 1.69× cost (overthinking). **Rule:** default flat-curve slices to `medium` (or `low → high` cascade), ban `max` on routine builds, escalate the *model* rather than pushing mid-tier to `xhigh`/`max`, and never flip effort mid-thread.
+
+4. **Strong-Judge Asymmetry & Selective Critic Policy** *(LiveCodeBench static-review experiment + arXiv:2610.01471v2 + Zylos / Cursor BugBot)*:
+   - Prior-generation static review (116 LiveCodeBench problems) showed **strong → weak** judging (Opus 4.7 auditing Codex 5.5) raised pass rate **71.6% → 89.7%** (`p=.001`), whereas **weak → strong** (Codex 5.5 auditing Opus 4.7) caused a statistically significant **-8.6pp regression** (`91.4% → 82.8%`, `p=.046`).
+   - Models regress to surface pattern matching above **500 LOC** diffs. **Rule:** enforce **Strong-Judge Asymmetry** (`opus@high` audits Codex/Gemini; `astra@high` audits Claude/Gemini; never weak-on-strong), chunk diffs `>500` LOC per module, restrict output strictly to Tier 1/2 defects (`file:line` + concrete failing input), and also trigger `Judge` when a worker needed `≥2` test-fix loops.
+
+5. **Reversible Failure Diagnostics vs. Lossy CLI Proxies (RTK / Graphify Caution)** *(Lindenbauer et al., JetBrains NeurIPS 2025 arXiv:2508.21433; Condense / ServiceNow / repowise 2026 benchmarks)*:
+   - Observation masking (`M = 10` turns) cut SWE-bench Verified cost **52.7%** while improving solve rate **+2.6% relative** (never mutate live prefix mid-thread — apply at capsule boundaries; keep active failing trace intact for thinking models).
+   - Conversely, lossy external CLI wrappers like RTK **increased** total cost **+15.2%** and reduced solved tasks (`81.5% → 75.0%`) when filtering hid compiler/test failure lines; Graphify measured `0.546` recall / `0.033` precision on Django retrieval (`5.8%` Claude Code savings).
+   - **Shipped in v3.1:** widened `surg-mcp` `run_compact` failure context to `i-1..i+3` (preserving multi-line C++/Qt compiler notes, TypeScript errors, and Python tracebacks) + always persist raw logs to temp disk pointers; added zero-token `--require "<paths>"` deterministic pre-flight check to `surg-bench.mjs baseline` to prevent 1.37M-token Step-0 stops.
+
+6. **Environmental Reward-Hacking Hardening & Playbook Rot Defense** *(Reward Hacking Benchmark arXiv:2605.02964v1; EvilGenie arXiv:2511.21654; ACE Zhang et al., ICLR 2026 arXiv:2510.04618)*:
+   - Simple environmental hardening cut test-tampering exploits **87.7% relative** (`6.5% → 0.8%`) with zero task-success loss (`82.8%` vs `83.2%`). **Shipped in v3.1:** expanded `FORBIDDEN_RULES` (`pytest.mark.skip/skipif`, `GTEST_SKIP`, `QSKIP`, `xit`/`xtest`/`xdescribe`, `test.fixme`, `t.Skip`, `#[ignore]`, `# noqa`, `# type: ignore`, `NOLINT`, `#pragma warning(disable`) and `TEST_INFRA_RE` (`.github/workflows/`, `CMakePresets.json`, `tsconfig.json`), plus a **2-repeat identical-error worker circuit breaker** in `worker.md`.
+   - ACE proved monolithic rewrites trigger *context collapse* (`18,282 → 122` tokens, `-9.6pp`); append-only bounded bullets with staleness quarantine prevent rot. **Shipped in v3.1:** 45-day stale-lesson rot detector in `surg-bench.mjs evolve` & `advise`, plus Carbon-3× / 272k-cliff / `<70%` cache-thrash alarms.
+
+### B. Modeled 20× Leverage Decomposition (Reference Model — Track Alongside Per-Pool Telemetry)
+
+| Optimization Lever | Conservative | Realistic | Stretch | Status in `abstack` v3.1 |
+|---|---:|---:|---:|---|
+| 1A. Driver Isolation & State Capsule Resets (`C_max ≤ 55k–85k`) | 2.00× | 2.80× | 4.00× | **Shipped** (`session_pulse` 55k/85k + `capsule`) |
+| 1B. ACI Compression, Reversible Failure Logs & Step-0 Pre-Flight | 1.30× | 1.55× | 1.90× | **Shipped** (`surg-mcp` + `baseline --require` + `oracle`) |
+| 1C. KV-Cache Prefix Stability & TTL / Cliff Hygiene | 1.15× | 1.25× | 1.45× | **Shipped** (`session_pulse` `<70%` cache & cliff alarms) |
+| 2A. Multi-Tier Architect/Worker Offload | 1.60× | 2.00× | 2.60× | **Shipped** (cross-pool `SKILL.md` routing + 3× Carbon guard) |
+| 2B. Effort Calibration & `low/medium → high` Cascade | 1.25× | 1.45× | 1.75× | **Shipped** (`SKILL.md` v3.1 + Wilson `advise`) |
+| 3A. Three-Pool Dual-Cap Quota Scheduling | 1.15× | 1.30× | 1.45× | **Partial** (`advise` 5h/7d + Carbon alarms; live meter CLI deferred) |
+| 3B. Bandit Routing + Bounded ACE Playbooks | 1.10× | 1.20× | 1.35× | **Partial** (bounded `lesson` + 45d rot sweep; bandit deferred) |
+| **Net Amdahl-Adjusted FEU Leverage (`0.85×` damping, modeled)** | **6.43×** | **20.86×** | **83.43×** | Verify empirically via `surg-bench.mjs stats` & `replay` |
+
+### C. Explicitly Deferred to Phase 3 (Avoid Premature Complexity)
+- **Safety-Constrained Thompson Bandit + ParetoBandit (`dual_lambda`):** Wait until telemetry reaches `n >= 30` accepted builds per `(lang, task_kind, risk_tier)` bucket; Wilson 95% CI–gated `advise` is safer and zero-drift at small `n`.
+- **Automated Offline GEPA Rollouts (Agrawal et al., ICLR 2026):** Keep human-approved `evolve` digests + frozen `replay` sets; enforce the **Self-Harness Admission Gate** before promoting any future skill mutation (`Δpass_fail >= +5pp`, `Δpass_regression >= 0`, `ΔFEU <= +5%`, `exploit == 0%`).
+- **Native Tree-sitter + PageRank Repo-Map:** Defer while zero-dep `surg-mcp` `code_outline` + `read_slice` delivers ~97% savings with `<10ms` startup and zero native build deps on Windows.
+
 
