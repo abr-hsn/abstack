@@ -1,9 +1,9 @@
 {
   "name": "abstack",
-  "version": "1.0.0",
-  "description": "Personal agent skill stack: scal rules & skills (code, debug, verify) plus T3 Code Driver/Worker orchestration (surg) and zero-overhead usage benchmarking.",
+  "version": "2.0.0",
+  "description": "Personal agent coding-craft stack: always-on scal rules & skills (code, debug, verify). Companion orchestration/MCP repo: abr-hsn/surg.",
   "author": { "name": "abr-hsn" },
   "repository": "https://github.com/abr-hsn/abstack",
   "license": "MIT",
-  "keywords": ["guidelines", "simplicity", "debugging", "verification", "code-review", "t3code", "orchestration"]
+  "keywords": ["guidelines", "simplicity", "debugging", "verification", "code-review"]
 }

@@ -2,14 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "abstack",
   "displayName": "abstack",
-  "version": "1.0.0",
-  "description": "Personal agent skill stack: scal rules & skills (code, debug, verify) plus T3 Code Driver/Worker orchestration (surg) and zero-overhead usage benchmarking.",
+  "version": "2.0.0",
+  "description": "Personal agent coding-craft stack: always-on scal rules & skills (code, debug, verify). Companion orchestration/MCP repo: abr-hsn/surg.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Review this file for bugs, dead code, and bloat before making any edits",
     "Investigate this failing test and find the root cause before proposing a fix",
-    "Verify all checks pass on the current diff and report the exact evidence",
-    "/surg sol 6.2 high"
+    "Verify all checks pass on the current diff and report the exact evidence"
   ],
   "author": {
     "name": "abr-hsn",

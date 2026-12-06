@@ -1,7 +1,7 @@
 {
   "name": "abstack",
-  "version": "1.0.0",
-  "description": "Personal agent skill stack: scal rules & skills (code, debug, verify) plus T3 Code Driver/Worker orchestration (surg) and zero-overhead usage benchmarking.",
+  "version": "2.0.0",
+  "description": "Personal agent coding-craft stack: always-on scal rules & skills (code, debug, verify). Companion orchestration/MCP repo: abr-hsn/surg.",
   "author": {
     "name": "abr-hsn",
     "url": "https://github.com/abr-hsn"
@@ -14,16 +14,14 @@
     "simplicity",
     "debugging",
     "verification",
-    "code-review",
-    "t3code",
-    "orchestration"
+    "code-review"
   ],
   "skills": "./skills/",
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
     "displayName": "abstack",
-    "shortDescription": "Personal skill stack: scal guardrails (code, debug, verify) + T3 Code surg.",
-    "longDescription": "Work like a scalpel across Claude Code, OpenAI Codex, and Google Antigravity. Bundles always-on scal rules plus code, debug, verify, and T3 Code Driver/Worker orchestration (surg) with zero-overhead usage telemetry.",
+    "shortDescription": "Personal coding-craft stack: scal guardrails + code, debug, verify.",
+    "longDescription": "Work like a scalpel across Claude Code, OpenAI Codex, and Google Antigravity. Bundles always-on scal rules plus code, debug, and verify skills (pairs optionally with abr-hsn/surg).",
     "developerName": "abr-hsn",
     "category": "Developer Tools",
     "websiteURL": "https://github.com/abr-hsn/abstack",
@@ -37,8 +35,7 @@
     "defaultPrompt": [
       "Use $abstack:code to review this file for bugs, dead code, and bloat without editing yet.",
       "Use $abstack:debug to find the root cause of this failure before proposing a fix.",
-      "Use $abstack:verify to run the checks that prove our changes work and report the evidence.",
-      "Use $abstack:surg to activate T3 Code Driver/Worker mode."
+      "Use $abstack:verify to run the checks that prove our changes work and report the evidence."
     ]
   }
 }
