@@ -10,7 +10,7 @@ Personal agent skill stack for **Claude Code**, **OpenAI Codex**, and **Google A
 | **`code`** | `skills/code/SKILL.md` | All | Baseline → critique → ordered minimal cuts → verify → commit |
 | **`debug`** | `skills/debug/SKILL.md` | All | Root cause first, one minimal fix, three-strikes stop |
 | **`verify`** | `skills/verify/SKILL.md` | All | Fresh command evidence before claiming done, committing, or opening a PR |
-| **`surg`** | `skills/surg/SKILL.md` | `antigravity`, `claude`, `universal` (T3 Code) | v2.0 Driver/Worker orchestration with State Capsule context resets, clipped hash-locked oracles, cross-family escalation & adversarial Judge, and zero-overhead longitudinal telemetry |
+| **`surg` (v3.0)** | `skills/surg/SKILL.md` + `scripts/surg-mcp.mjs` | `antigravity`, `claude`, `universal` (T3 Code + MCP) | Always-on `surg-mcp` token-compression server (471-token footprint: `code_outline`, `read_slice`, `search_compact`, `run_compact`, `session_pulse`, `surg_gate`) + T3 Code Driver/Worker acceleration (State Capsule resets, safe parallel `Probe`/`worktree` `Build`, clipped hash-locked oracles, cross-family Judge, Wilson stats & evolution) |
 
 > Note: There is intentionally **no** root `plugin.json` so Codex does not bypass `.codex-plugin/plugin.json` hooks (`openai/codex#39895`), and Antigravity loads `.antigravity-plugin/plugin.json` directly.
 

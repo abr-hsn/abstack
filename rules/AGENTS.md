@@ -34,7 +34,8 @@ For trivial tasks (a typo, an obvious one-liner), use judgment instead of ceremo
 - Never say "done", "fixed" or "passes" unless you ran the command that proves it in this turn and read its output.
 - Report what actually happened, failures included. "Should work" is not a result.
 
-## Skills
+## Skills & Token Hygiene (`surg` MCP)
 - Bug, test failure or unexpected behavior → use the `debug` skill before proposing any fix.
 - About to say done, commit or open a PR → use the `verify` skill.
 - Reviewing or cleaning up a file, function or diff → use the `code` skill.
+- When the `surg` MCP server is available: use `code_outline` + `read_slice` instead of dumping whole large files, `search_compact` for wide searches, `run_compact` for noisy build/test commands, and `session_pulse` when a thread grows long (>100k ctx → emit a State Capsule and reset).
